@@ -1,0 +1,48 @@
+[package]
+name = "chembl-target-v2"
+version = "2.0.0"
+description = "Look up a ChEMBL target by UniProt accession, with selectable .only(...) fields (TeachOpenCADD T001 v2, step 1)."
+author = "BoundaryComputing"
+license = "MIT"
+
+[package.dependencies]
+chembl-webresource-client = ">=0.10"
+pandas = ">=1.5"
+
+[node]
+class_name = "ChemblTarget"
+display_name = "ChEMBL Target Lookup (v2)"
+shared_environment = "t001_opencadd_salpa_v2"
+num_in = 1
+num_out = 1
+
+hashtags = [
+    "chembl",
+    "target",
+    "uniprot",
+    "cheminformatics",
+    "cadd",
+    "teachopencadd",
+    "ligand-discovery",
+    "v2",
+]
+
+[node.metadata]
+category = "Cheminformatics"
+tooltip = "Resolve a UniProt accession to a ChEMBL target ID. Pick which target fields come back."
+tags_display = ["ChEMBL", "UniProt", "Target", "v2"]
+
+[node.features]
+supports_resume = false
+requires_gpu = false
+parallel_capable = false
+long_running = false
+
+[compatibility]
+platforms = ["linux", "macos", "windows"]
+
+[documentation]
+readme = "../README.md"
+
+[node.platforms]
+supported = ["linux", "macos", "windows"]
