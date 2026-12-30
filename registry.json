@@ -4,7 +4,7 @@
   "source_name": "jacob",
   "packages": [
     {
-      "name": "t001-opencadd-salpa",
+      "name": "T001-opencadd-salpa",
       "version": "1.0.0",
       "description": "Three-node Salpa port of TeachOpenCADD T001: ChEMBL compound-activity data acquisition for a target (default EGFR / P00533).",
       "display_name": "T001 OpenCADD — ChEMBL Compound Activity",
@@ -21,7 +21,7 @@
       ],
       "author": "Jacob",
       "license": "MIT",
-      "download_url": "packages/t001-opencadd-salpa",
+      "download_url": "packages/T001-opencadd-salpa",
       "shared_environment": "T001_opencadd_salpa",
       "nodes": [
         { 
@@ -58,7 +58,7 @@
   "workflows": [
   
     {
-      "id": "t001-opencadd-pipeline",
+      "id": "T001-opencadd-pipeline",
       "name": "TeachOpenCADD T001 — ChEMBL Compound Activity",
       "description": "First step of the OpenCADD pipeline",
       "category": "cheminformatics",
@@ -68,9 +68,9 @@
         "OpenCADD"
       ],
       "required_packages": [
-        "t001-opencadd-salpa"
+        "T001-opencadd-salpa"
       ],
-      "file": "packages/t001-opencadd-salpa/workflows/t001-opencadd-pipeline.json",
+      "file": "packages/T001-opencadd-salpa/workflows/T001-opencadd-pipeline.json",
       "author": "BoundaryComputing"
   }
 ]
