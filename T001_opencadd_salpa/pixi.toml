@@ -1,0 +1,41 @@
+[project]
+name = "t001_opencadd_salpa"
+version = "1.0.0"
+description = "Shared environment for the T001 OpenCADD Salpa port (ChEMBL compound-activity acquisition)."
+channels = ["conda-forge"]
+# All three nodes are pure Python plus RDKit and pandas, which have conda
+# builds on every platform including win-64, so the Windows WSL2 fallback the
+# pdbmdauto package needs is not required here.
+platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
+
+[dependencies]
+python = ">=3.10,<3.13"
+pip = "*"
+# Scientific stack
+pandas = ">=1.5"
+numpy = "*"
+rdkit = ">=2023.03"
+matplotlib = "*"
+pillow = ">=9.0"
+tqdm = "*"
+# Redis for stream_log() in PIXI_SUBPROCESS, matching pdbmdauto's env.
+redis-py = ">=5.0.0"
+requests = "*"
+
+[pypi-dependencies]
+# chembl_webresource_client is PyPI-only (no conda-forge build at the time of
+# writing). Installed into the shared env by pixi via pip.
+chembl-webresource-client = ">=0.10"
+
+[environments]
+default = []
+test = ["test"]
+
+[feature.test.dependencies]
+pytest = ">=7.0"
+
+[feature.test.pypi-dependencies]
+bocoflow-core-sdk = ">=0.1.2"
+
+[feature.test.tasks]
+test = "python -m pytest"

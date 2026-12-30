@@ -1,0 +1,50 @@
+[package]
+name = "chembl-compounds-merge"
+version = "1.0.0"
+description = "Fetch ChEMBL compound SMILES, merge with bioactivities, compute pIC50, render top-N (TeachOpenCADD T001, step 3)."
+author = "BoundaryComputing"
+license = "MIT"
+
+[package.dependencies]
+chembl-webresource-client = ">=0.10"
+pandas = ">=1.5"
+rdkit = ">=2023.03"
+pillow = ">=9.0"
+
+[node]
+class_name = "ChemblCompoundsMerge"
+display_name = "ChEMBL Compounds & Merge"
+shared_environment = "t001_opencadd_salpa"
+num_in = 1
+num_out = 1
+
+hashtags = [
+    "chembl",
+    "rdkit",
+    "pic50",
+    "smiles",
+    "cheminformatics",
+    "cadd",
+    "teachopencadd",
+    "ligand-discovery",
+]
+
+[node.metadata]
+category = "Cheminformatics"
+tooltip = "Fetch canonical SMILES, merge with IC50 data, compute pIC50, and render the top-N compounds as a PNG grid."
+tags_display = ["ChEMBL", "RDKit", "pIC50", "SMILES"]
+
+[node.features]
+supports_resume = false
+requires_gpu = false
+parallel_capable = false
+long_running = false
+
+[compatibility]
+platforms = ["linux", "macos", "windows"]
+
+[documentation]
+readme = "../README.md"
+
+[node.platforms]
+supported = ["linux", "macos", "windows"]

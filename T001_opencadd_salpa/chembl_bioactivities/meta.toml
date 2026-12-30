@@ -1,0 +1,47 @@
+[package]
+name = "chembl-bioactivities"
+version = "1.0.0"
+description = "Fetch and filter ChEMBL IC50 bioactivities for a target; optional frozen-CSV mode (TeachOpenCADD T001, step 2)."
+author = "BoundaryComputing"
+license = "MIT"
+
+[package.dependencies]
+chembl-webresource-client = ">=0.10"
+pandas = ">=1.5"
+
+[node]
+class_name = "ChemblBioactivities"
+display_name = "ChEMBL Bioactivities"
+shared_environment = "t001_opencadd_salpa"
+num_in = 1
+num_out = 1
+
+hashtags = [
+    "chembl",
+    "bioactivity",
+    "ic50",
+    "cheminformatics",
+    "cadd",
+    "teachopencadd",
+    "activity-data",
+]
+
+[node.metadata]
+category = "Cheminformatics"
+tooltip = "Fetch, clean and persist IC50 bioactivities for a ChEMBL target. Live query or frozen CSV."
+tags_display = ["ChEMBL", "IC50", "Bioactivity"]
+
+[node.features]
+supports_resume = false
+requires_gpu = false
+parallel_capable = false
+long_running = false
+
+[compatibility]
+platforms = ["linux", "macos", "windows"]
+
+[documentation]
+readme = "../README.md"
+
+[node.platforms]
+supported = ["linux", "macos", "windows"]

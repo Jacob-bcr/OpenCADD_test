@@ -1,0 +1,49 @@
+[package]
+name = "t001_opencadd_salpa"
+version = "1.0.0"
+description = "Three-node Salpa port of TeachOpenCADD T001: ChEMBL compound-activity data acquisition for a target (default EGFR / P00533)."
+author = "BoundaryComputing"
+license = "MIT"
+repository = "https://github.com/BoundaryComputing/salpa-hub"
+
+[package.nodes]
+nodes = [
+    "chembl_target",
+    "chembl_bioactivities",
+    "chembl_compounds_merge",
+]
+
+[package.environment]
+shared_environment = "t001_opencadd_salpa"
+
+[package.metadata]
+category = "Cheminformatics"
+keywords = [
+    "chembl",
+    "cadd",
+    "cheminformatics",
+    "ic50",
+    "pic50",
+    "teachopencadd",
+    "ligand-discovery",
+]
+hashtags = [
+    "chembl",
+    "cheminformatics",
+    "ic50",
+    "pic50",
+    "rdkit",
+    "teachopencadd",
+    "ligand-discovery",
+    "data-acquisition",
+]
+platform_note = "Runs on Linux (x86-64 and ARM64), macOS (Intel and Apple Silicon) and native Windows. The live query needs network access to ChEMBL; the frozen-dataset mode does not. RDKit is installed from conda-forge, the ChEMBL web resource client from PyPI."
+
+[package.documentation]
+# README.md is the formal reference (scope, node table, outputs, references);
+# TUTORIAL.md is the plain-language walkthrough, same split pdbmdauto uses.
+readme = "README.md"
+tutorial = "TUTORIAL.md"
+
+[package.workflows]
+examples = ["workflows/t001-opencadd-pipeline.json"]
