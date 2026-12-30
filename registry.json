@@ -64,7 +64,9 @@
       "category": "cheminformatics",
       "difficulty": "beginner",
       "estimated_time": "1-3 minutes",
-      "tags": [OpenCADD],
+      "tags": [
+        "OpenCADD"
+      ],
       "required_packages": [
         "t001-opencadd-salpa"
       ],
