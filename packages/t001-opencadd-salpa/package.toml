@@ -1,10 +1,10 @@
 [package]
 name = "t001-opencadd-salpa"
-version = "0.0.3"
+version = "0.0.4"
 description = "Three-node Salpa port of TeachOpenCADD T001: ChEMBL compound-activity data acquisition with field-level.only() checklists, overridable target and relation filters."
 author = "BoundaryComputing"
 license = "MIT"
-repository = "https://github.com/BoundaryComputing/salpa-hub"
+repository = "https://github.com/Jacob-bcr/OpenCADD_test"
 
 [package.nodes]
 nodes = [

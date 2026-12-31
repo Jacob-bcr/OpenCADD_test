@@ -1,3 +1,14 @@
+## [0.0.4] — 2026-12-31
+
+### Fixed
+- **`repository` points at this fork, not upstream.** `package.toml`
+  previously declared `repository = "https://github.com/BoundaryComputing/salpa-hub"`,
+  which is the canonical upstream. The Salpa app may use that URL to
+  validate the installed source; a mismatch between the files on disk
+  and the declared canonical repo plausibly explains the
+  `package 'chembl-target' is not installed` error from 0.0.3. Updated
+  to `https://github.com/Jacob-bcr/OpenCADD_test`.
+
 ## [0.0.3] — 2026-12-31
 
 ### Fixed
