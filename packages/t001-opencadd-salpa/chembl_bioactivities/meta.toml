@@ -1,11 +1,11 @@
 [package]
 name = "chembl-bioactivities"
-version = "0.0.2"
+version = "0.0.3"
 description = "Fetch and filter ChEMBL IC50 bioactivities with selectable.only() fields, per-relation checkboxes, optional target override; frozen-CSV mode (TeachOpenCADD T001, step 2)."
 author = "BoundaryComputing"
 license = "MIT"
 
-[package.dependencies]
+[dependencies]
 chembl-webresource-client = ">=0.10"
 pandas = ">=1.5"
 

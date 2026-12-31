@@ -1,3 +1,17 @@
+## [0.0.3] — 2026-12-31
+
+### Fixed
+- **Dependencies now visible to the Salpa app.** Each node's
+  `meta.toml` declared its Python dependencies under
+  `[package.dependencies]`, but the Salpa app only reads the top-level
+  `[dependencies]` table. The tables are renamed so the app actually
+  sees `chembl-webresource-client`, `pandas`, `rdkit` and `pillow` on
+  the nodes that need them. This resolves the "package 'chembl-target'
+  is not installed" error from 0.0.2.
+- **Python pinned to `3.12.*`** in `pixi.toml`. The previous range
+  `>=3.10,<3.13` could resolve to a Python where `bocoflow_core` is not
+  importable, failing every node at import.
+
 ## [0.0.2] — 2026-12-31
 
 ### Fixed
