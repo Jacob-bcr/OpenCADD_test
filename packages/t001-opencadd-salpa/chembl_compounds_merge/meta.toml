@@ -5,11 +5,11 @@ description = "Fetch ChEMBL compound SMILES, merge with bioactivities, compute p
 author = "BoundaryComputing"
 license = "MIT"
 
-[dependencies]
-chembl-webresource-client = ">=0.10"
-pandas = ">=1.5"
-rdkit = ">=2023.03"
-pillow = ">=9.0"
+# [dependencies]
+# chembl-webresource-client = ">=0.10"
+# pandas = ">=1.5"
+# rdkit = ">=2023.03"
+# pillow = ">=9.0"
 
 [node]
 class_name = "ChemblCompoundsMerge"
