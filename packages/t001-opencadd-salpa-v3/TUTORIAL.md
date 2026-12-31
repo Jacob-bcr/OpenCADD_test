@@ -1,12 +1,12 @@
-# T001 OpenCADD v2 — Tutorial
+# T001 OpenCADD v3 — Tutorial
 
-If you've used the v1 package, v2 is a superset: everything you did in v1
+If you've used the v1 package, v3 is a superset: everything you did in v1
 still works with the defaults, and three new knobs let you ask ChEMBL for
 things v1 hard-coded away.
 
 ## Running the bundled workflow
 
-1. Open `workflows/t001-opencadd-pipeline-v2.json` in Salpa.
+1. Open `workflows/t001-opencadd-pipeline-v3.json` in Salpa.
 2. Set the UniProt ID if you want something other than `P00533` (EGFR).
 3. Click Run.
 
@@ -26,7 +26,7 @@ For the default target (EGFR) the top three compounds by pIC50 land in the PNG.
 ### Step 1 — pick which target fields come back
 
 The ChEMBL `target` resource exposes many fields; v1 always fetched four
-(`target_chembl_id`, `organism`, `pref_name`, `target_type`). In v2 those
+(`target_chembl_id`, `organism`, `pref_name`, `target_type`). In v3 those
 four are checkboxes you can un-tick (except `target_chembl_id`, which is
 required downstream and force-enabled). Four more are available as off-by-default
 checkboxes:
@@ -58,7 +58,7 @@ anything step 2 missed. But the extra column is written to
 
 `relation` in ChEMBL marks whether the reported value is an exact
 measurement (`=`) or a bound (`<`, `>`, etc.). The talktorial and v1 use
-only `=`. v2 gives you a checkbox per relation so you can broaden the filter:
+only `=`. v3 gives you a checkbox per relation so you can broaden the filter:
 
 - `=` (default **on**)
 - `<`, `<=`, `>`, `>=`, `~` (default **off**)

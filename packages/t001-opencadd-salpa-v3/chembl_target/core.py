@@ -1,5 +1,5 @@
 """
-chembl_target core (v2) — pure Python logic, no BoCoFlow dependencies.
+chembl_target core (v3) — pure Python logic, no BoCoFlow dependencies.
 
 Field selection is parametrised. TARGET_FIELDS_DEFAULT reproduces v1's set;
 TARGET_FIELDS_OPTIONAL are extras exposed in the UI as off-by-default

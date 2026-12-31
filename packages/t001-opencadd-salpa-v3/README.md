@@ -1,7 +1,7 @@
-# T001 OpenCADD — Salpa port (v2)
+# T001 OpenCADD — Salpa port (v3)
 
 Three-node Salpa/BoCoFlow port of TeachOpenCADD Talktorial T001, "Compound
-activity data acquisition from ChEMBL". This v2 package extends the v1 release
+activity data acquisition from ChEMBL". This v3 package extends the v1 release
 with field-level `.only(...)` checklists, overridable target and relation
 filters, and the path-resolution fix that v1 1.0.1 shipped.
 
@@ -25,10 +25,10 @@ The default `case_name` is the UniProt ID in lower case.
 
 ## What changed from v1
 
-Everything is additive. A fresh v2 install configured with defaults produces
+Everything is additive. A fresh v3 install configured with defaults produces
 the exact same output as v1.
 
-| Area | v1 | v2 |
+| Area | v1 | v3 |
 |------|----|----|
 | Target `.only()` fields | fixed 4-field set | 4 default-on + 4 default-off checkboxes + `Extra fields` textbox |
 | Bioactivity `.only()` fields | fixed 11-field set | 11 default-on + 4 default-off checkboxes + `Extra fields` textbox |
@@ -49,12 +49,12 @@ line — the node never raises on an unknown field name.
 | 3 | `chembl_compounds_merge` | `ChemblCompoundsMerge` | `compounds.csv` + `top_compounds.png` |
 
 See [`TUTORIAL.md`](TUTORIAL.md) for the plain-language walkthrough and
-[`workflows/t001-opencadd-pipeline-v2.md`](workflows/t001-opencadd-pipeline-v2.md)
+[`workflows/t001-opencadd-pipeline-v3.md`](workflows/t001-opencadd-pipeline-v3.md)
 for the per-step reference.
 
 ## Coexistence with v1
 
-The shared pixi environment for v2 is `t001_opencadd_salpa_v2`, distinct from
+The shared pixi environment for v3 is `t001_opencadd_salpa_v3`, distinct from
 v1's `t001_opencadd_salpa`. Installing both packages into the same Salpa Hub
 is safe; each runs out of its own environment.
 

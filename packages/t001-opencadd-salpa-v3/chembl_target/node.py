@@ -1,5 +1,5 @@
 """
-chembl_target (v2) — BoCoFlow node wrapper.
+chembl_target (v3) — BoCoFlow node wrapper.
 
 Extends v1 with a BooleanParameter per ChEMBL target field plus an
 'Extra fields' textbox. Unknown names are logged and dropped — never raised.
@@ -121,7 +121,7 @@ class ChemblTarget(Node):
     }
 
     def execute(self, predecessor_data, flow_vars):
-        log_message("Starting execution of ChemblTarget (v2)")
+        log_message("Starting execution of ChemblTarget (v3)")
         stream_log("Starting ChEMBL target lookup", node_id=self.node_id, progress=0)
         try:
             result = NodeResult()
@@ -210,7 +210,7 @@ class ChemblTarget(Node):
         except NodeException:
             raise
         except Exception as e:
-            log_message(f"Error in ChemblTarget (v2): {e}")
+            log_message(f"Error in ChemblTarget (v3): {e}")
             stream_log(f"ChEMBL target lookup failed: {e}",
                        node_id=self.node_id, progress=100)
             raise NodeException("chembl target lookup", str(e))

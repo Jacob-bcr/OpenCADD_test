@@ -1,5 +1,5 @@
 """
-chembl_bioactivities core (v2) — pure Python logic.
+chembl_bioactivities core (v3) — pure Python logic.
 
 Adds .only() field selection, extra-field text parsing with unknown-field
 dropping, and multi-relation filtering. Required fields for the cleanup

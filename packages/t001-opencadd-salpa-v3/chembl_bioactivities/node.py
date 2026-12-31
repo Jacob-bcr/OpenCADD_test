@@ -1,7 +1,7 @@
 """
-chembl_bioactivities (v2) — BoCoFlow node wrapper.
+chembl_bioactivities (v3) — BoCoFlow node wrapper.
 
-v2 adds: field-level .only() checklist + Extra fields textbox, per-relation
+v3 adds: field-level .only() checklist + Extra fields textbox, per-relation
 checklist (default only '='), and an optional chembl_target_id override.
 Required-for-cleanup fields are force-enabled; path-resolution bug fixed.
 """
@@ -115,7 +115,7 @@ def _relation_options():
 
 
 class ChemblBioactivities(Node):
-    """Fetch and filter ChEMBL bioactivities; v2 with field & relation picks."""
+    """Fetch and filter ChEMBL bioactivities; v3 with field & relation picks."""
 
     category = "io"
     tags = ["chembl", "bioactivity", "ic50", "cheminformatics"]
@@ -173,7 +173,7 @@ class ChemblBioactivities(Node):
     }
 
     def execute(self, predecessor_data, flow_vars):
-        log_message("Starting execution of ChemblBioactivities (v2)")
+        log_message("Starting execution of ChemblBioactivities (v3)")
         stream_log("Starting ChEMBL bioactivities fetch",
                    node_id=self.node_id, progress=0)
         try:
@@ -350,7 +350,7 @@ class ChemblBioactivities(Node):
         except NodeException:
             raise
         except Exception as e:
-            log_message(f"Error in ChemblBioactivities (v2): {e}")
+            log_message(f"Error in ChemblBioactivities (v3): {e}")
             stream_log(f"ChEMBL bioactivities failed: {e}",
                        node_id=self.node_id, progress=100)
             raise NodeException("chembl bioactivities", str(e))

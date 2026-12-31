@@ -1,5 +1,5 @@
 """
-chembl_compounds_merge core (v2) — identical to v1.
+chembl_compounds_merge core (v3) — identical to v1.
 
 Fetch canonical SMILES, merge with bioactivity IC50 rows, compute pIC50,
 render top-N grid image via RDKit.

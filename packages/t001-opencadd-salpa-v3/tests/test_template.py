@@ -1,11 +1,11 @@
-"""Smoke tests for the bundled v2 workflow template."""
+"""Smoke tests for the bundled v3 workflow template."""
 
 import json
 from pathlib import Path
 
 
 PKG_ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE_PATH = PKG_ROOT / "workflows" / "t001-opencadd-pipeline-v2.json"
+TEMPLATE_PATH = PKG_ROOT / "workflows" / "t001-opencadd-pipeline-v3.json"
 
 
 def _load_template():
@@ -54,11 +54,11 @@ def test_template_default_uniprot_is_p00533():
     assert target["options"]["uniprot_id"] == "P00533"
 
 
-def test_every_node_runs_in_v2_shared_env():
+def test_every_node_runs_in_v3_shared_env():
     data = _load_template()
     for node in data["graph"]["nodes"]:
         assert node["ENVIRONMENT"]["type"] == "pixi"
-        assert node["ENVIRONMENT"]["name"] == "t001_opencadd_salpa_v2"
+        assert node["ENVIRONMENT"]["name"] == "t001_opencadd_salpa_v3"
 
 
 def test_every_node_status_configured():
@@ -69,7 +69,7 @@ def test_every_node_status_configured():
         assert model["options"]["status"] == "configured"
 
 
-def test_v2_target_defaults_match_v1_field_set():
+def test_v3_target_defaults_match_v1_field_set():
     """Default field selection on step 1 reproduces v1's four fields."""
     data = _load_template()
     target = next(n for n in data["graph"]["nodes"] if n["node_key"] == "ChemblTarget")
@@ -80,7 +80,7 @@ def test_v2_target_defaults_match_v1_field_set():
         assert opts[f"field_{f}"] is False
 
 
-def test_v2_bioactivities_relation_default_is_equals_only():
+def test_v3_bioactivities_relation_default_is_equals_only():
     data = _load_template()
     bio = next(n for n in data["graph"]["nodes"] if n["node_key"] == "ChemblBioactivities")
     opts = bio["options"]
@@ -89,7 +89,7 @@ def test_v2_bioactivities_relation_default_is_equals_only():
         assert opts[k] is False
 
 
-def test_v2_bioactivities_defaults_match_v1_field_set():
+def test_v3_bioactivities_defaults_match_v1_field_set():
     data = _load_template()
     bio = next(n for n in data["graph"]["nodes"] if n["node_key"] == "ChemblBioactivities")
     opts = bio["options"]
@@ -103,7 +103,7 @@ def test_v2_bioactivities_defaults_match_v1_field_set():
         assert opts[f"field_{f}"] is False
 
 
-def test_v2_bioactivities_has_target_override_and_extras():
+def test_v3_bioactivities_has_target_override_and_extras():
     data = _load_template()
     bio = next(n for n in data["graph"]["nodes"] if n["node_key"] == "ChemblBioactivities")
     opts = bio["options"]
@@ -111,14 +111,14 @@ def test_v2_bioactivities_has_target_override_and_extras():
     assert opts["extra_fields"] == ""
 
 
-def test_v2_package_toml_lists_all_three_nodes():
+def test_v3_package_toml_lists_all_three_nodes():
     pkg_toml = PKG_ROOT / "package.toml"
     text = pkg_toml.read_text()
     for name in ("chembl_target", "chembl_bioactivities", "chembl_compounds_merge"):
         assert name in text
 
 
-def test_v2_every_node_has_meta_and_core_and_node_py():
+def test_v3_every_node_has_meta_and_core_and_node_py():
     for name in ("chembl_target", "chembl_bioactivities", "chembl_compounds_merge"):
         node_dir = PKG_ROOT / name
         assert (node_dir / "meta.toml").exists()
@@ -126,7 +126,7 @@ def test_v2_every_node_has_meta_and_core_and_node_py():
         assert (node_dir / "node.py").exists()
 
 
-def test_v2_node_classes_match_meta_toml():
+def test_v3_node_classes_match_meta_toml():
     for name, class_name in (
         ("chembl_target", "ChemblTarget"),
         ("chembl_bioactivities", "ChemblBioactivities"),

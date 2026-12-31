@@ -1,5 +1,5 @@
 """
-chembl_compounds_merge (v2) — BoCoFlow node wrapper.
+chembl_compounds_merge (v3) — BoCoFlow node wrapper.
 
 Same logic as v1 1.0.1: fetch SMILES, merge, pIC50, top-N PNG.
 Predecessor working_path is resolved through self.resolve_path() so the
@@ -70,7 +70,7 @@ class ChemblCompoundsMerge(Node):
     }
 
     def execute(self, predecessor_data, flow_vars):
-        log_message("Starting execution of ChemblCompoundsMerge (v2)")
+        log_message("Starting execution of ChemblCompoundsMerge (v3)")
         stream_log("Starting compounds fetch & merge",
                    node_id=self.node_id, progress=0)
         try:
@@ -201,7 +201,7 @@ class ChemblCompoundsMerge(Node):
         except NodeException:
             raise
         except Exception as e:
-            log_message(f"Error in ChemblCompoundsMerge (v2): {e}")
+            log_message(f"Error in ChemblCompoundsMerge (v3): {e}")
             stream_log(f"Compounds merge failed: {e}",
                        node_id=self.node_id, progress=100)
             raise NodeException("chembl compounds merge", str(e))

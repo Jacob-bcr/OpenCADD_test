@@ -1,4 +1,4 @@
-## [2.1.0] — 2026-12-30
+## [3.0.0] — 2026-12-30
 
 ### Added
 - **Resilience to transient ChEMBL outages.** A new `net_utils.py` in each
@@ -31,7 +31,7 @@
 ### Changed
 - `fetch_bioactivities(...)` signature gained three optional kwargs:
   `page_size=100`, `on_page=None`, `on_retry=None`. Existing callers
-  (e.g. v2 1.0 tests) work unchanged.
+  (e.g. v3 1.0 tests) work unchanged.
 - `fetch_compound_smiles(...)` signature gained three optional kwargs:
   `batch_size=100`, `on_batch=None`, `on_retry=None`.
 - `fetch_targets_by_uniprot(...)` signature gained one optional kwarg:
@@ -80,7 +80,7 @@ different Hub registry name).
   `rel:t001_opencadd` folder on Linux.
 
 ### Design notes
-- Shared environment is named `t001_opencadd_salpa_v2`, distinct from v1. Both
+- Shared environment is named `t001_opencadd_salpa_v3`, distinct from v1. Both
   packages can coexist in the same Hub install.
 - `TARGET_FIELDS` and `BIOACTIVITY_FIELDS` constants in `core.py` are the
   single source of truth for the checkboxes exposed in `node.py` — adding a

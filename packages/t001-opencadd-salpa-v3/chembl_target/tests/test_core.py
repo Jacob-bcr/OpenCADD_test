@@ -1,4 +1,4 @@
-"""Unit tests for chembl_target/core.py (v2) — no network calls."""
+"""Unit tests for chembl_target/core.py (v3) — no network calls."""
 
 import os
 import sys
