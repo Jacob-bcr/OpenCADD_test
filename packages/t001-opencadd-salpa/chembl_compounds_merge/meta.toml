@@ -1,6 +1,6 @@
 [package]
 name = "chembl-compounds-merge"
-version = "0.0.4"
+version = "0.0.5"
 description = "Fetch ChEMBL compound SMILES, merge with bioactivities, compute pIC50, render top-N (TeachOpenCADD T001, step 3)."
 author = "BoundaryComputing"
 license = "MIT"

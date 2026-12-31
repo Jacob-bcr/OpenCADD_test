@@ -1,3 +1,16 @@
+## [0.0.5] — 2026-12-31
+
+### Fixed
+- **Revert pixi Python pin to `>=3.10,<3.13`.** The strict `python = "3.12.*"`
+  introduced in 0.0.3 was meant to satisfy `salpa validate`'s E8 warning
+  about bocoflow_core requiring 3.12, but on Windows it apparently
+  prevented the env from resolving cleanly, which cascaded into
+  "package 'chembl-target' is not installed" at run time. The looser
+  range matches the restored v3 snapshot, which installs and runs
+  without this issue. The E8 warning stays, but it's a theoretical
+  failure (a Python *other than* 3.12 can't import bocoflow_core)
+  rather than an actual one — pixi resolves to 3.12 inside the range.
+
 ## [0.0.4] — 2026-12-31
 
 ### Fixed
