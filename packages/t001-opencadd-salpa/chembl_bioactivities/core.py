@@ -16,7 +16,7 @@ except ImportError:
     from net_utils import retry_transient
 
 
-DEFAULT_PAGE_SIZE = 500
+DEFAULT_PAGE_SIZE = 100
 
 
 BIOACTIVITY_FIELDS_REQUIRED: Tuple[str, ...] = (
@@ -177,24 +177,23 @@ def fetch_bioactivities(
 ) -> pd.DataFrame:
     """Chunked ChEMBL bioactivity fetch with per-chunk retry.
 
-    Two complementary speed-ups vs. the pre-0.0.7 version:
+    We still call `qs.set_page_size(page_size)` on the queryset, but
+    experiments against EGFR (~177k rows) in 0.0.7/0.0.8 showed this only
+    takes effect on the *first* slice: `chembl_webresource_client` ignores
+    the hint on subsequent `qs[a:b]` calls and reverts to its default
+    (~20 rows per internal HTTP call), regardless of the slice size we
+    request. So the net per-slice throughput after the first page is
+    roughly the same as if we didn't set it — picking a big `page_size`
+    only increases the risk of a first-call 504 without helping the long
+    tail of the fetch.
 
-    1. **Match the client's internal page size to our chunk size** via
-       `qs.set_page_size(page_size)`. Without this, each of our slices
-       was being served from the client's default page size (~20) and
-       taking many internal HTTP calls per slice; with it, one slice is
-       one HTTP call.
-    2. **Keep slicing (not `for rec in qs:`) so each chunk retries
-       independently.** Wrapping the whole stream in one retry (the
-       0.0.7 experiment) meant a mid-run 504 wasted everything collected
-       so far — unworkable for 177k-row queries where ChEMBL latency is
-       already high.
+    `page_size=100` is the practical sweet spot: the first slice is small
+    enough to come back quickly, and subsequent slices are no slower than
+    any other size would make them.
 
-    `page_size=500` is a deliberate middle ground: big enough to cut
-    round-trips by ~25× compared to the client default, small enough that
-    ChEMBL's per-call latency on deep-offset slices stays below gateway
-    timeouts most of the time. Bumping to 1000 (ChEMBL's cap) causes
-    first-call 504s on large targets like EGFR.
+    A proper speed-up here would require bypassing the client's slicing
+    path and calling `activity.json?limit=1000&offset=…` by hand — that's
+    on the table if the current pace is too slow.
     """
     def _init() -> Any:
         from chembl_webresource_client.new_client import new_client

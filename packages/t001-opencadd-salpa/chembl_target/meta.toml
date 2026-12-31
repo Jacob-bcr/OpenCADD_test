@@ -1,6 +1,6 @@
 [package]
 name = "chembl-target"
-version = "0.0.8"
+version = "0.0.9"
 description = "Look up a ChEMBL target by UniProt accession, with selectable.only(...) fields (TeachOpenCADD T001, step 1)."
 author = "BoundaryComputing"
 license = "MIT"

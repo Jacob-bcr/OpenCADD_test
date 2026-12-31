@@ -1,3 +1,21 @@
+## [0.0.9] — 2026-12-31
+
+### Changed
+- **`DEFAULT_PAGE_SIZE` 500 → 100.** User testing against EGFR (~177k
+  rows) showed that `qs.set_page_size(500)` only takes effect on the
+  *first* slice — `chembl_webresource_client` ignores it on subsequent
+  `qs[a:b]` calls and drops back to its default ~20 rows per internal
+  HTTP call, no matter what slice width we ask for. So a bigger
+  `page_size` only grows the first-call payload (and its 504 risk)
+  without helping the long tail of the fetch. 100 keeps the first
+  slice small and behaves the same as 500 everywhere after.
+
+### Known limitation
+- A proper end-to-end speed-up for very large targets needs us to
+  bypass the client's sliced access entirely and paginate by calling
+  `activity.json?limit=1000&offset=…` directly. Not done here; see the
+  updated docstring in `core.fetch_bioactivities`.
+
 ## [0.0.8] — 2026-12-31
 
 ### Fixed
