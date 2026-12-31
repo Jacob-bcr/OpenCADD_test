@@ -5,7 +5,7 @@
   "packages": [
     {
       "name": "t001-opencadd-salpa",
-      "version": "0.0.5",
+      "version": "0.0.6",
       "description": "Three-node Salpa port of TeachOpenCADD T001: ChEMBL compound-activity data acquisition for a target (default EGFR / P00533).",
       "display_name": "T001 OpenCADD — ChEMBL Compound Activity",
       "category": "Cheminformatics",
@@ -52,51 +52,6 @@
           ]
         }
       ]
-    },
-    {
-      "name": "t001-opencadd-salpa-v3",
-      "version": "3.0.0",
-      "description": "Restored snapshot of the earlier v3 package, kept alongside t001-opencadd-salpa for comparison.",
-      "display_name": "T001 OpenCADD — ChEMBL Compound Activity (v3 snapshot)",
-      "category": "Cheminformatics",
-      "hashtags": [
-        "chembl",
-        "cheminformatics",
-        "ic50",
-        "pic50",
-        "rdkit",
-        "teachopencadd",
-        "ligand-discovery",
-        "data-acquisition",
-        "v3"
-      ],
-      "author": "BoundaryComputing",
-      "license": "MIT",
-      "download_url": "packages/t001-opencadd-salpa-v3",
-      "shared_environment": "t001_opencadd_salpa_v3",
-      "nodes": [
-        {
-          "name": "chembl-target-v3",
-          "display_name": "ChEMBL Target Lookup (v3)",
-          "class_name": "ChemblTarget",
-          "description": "v3 snapshot.",
-          "hashtags": ["none_yet"]
-        },
-        {
-          "name": "chembl-bioactivities-v3",
-          "display_name": "ChEMBL Bioactivities (v3)",
-          "class_name": "ChemblBioactivities",
-          "description": "v3 snapshot.",
-          "hashtags": ["none_yet"]
-        },
-        {
-          "name": "chembl-compounds-merge-v3",
-          "display_name": "ChEMBL Compounds & Merge (v3)",
-          "class_name": "ChemblCompoundsMerge",
-          "description": "v3 snapshot.",
-          "hashtags": ["none_yet"]
-        }
-      ]
     }
   ],
   "workflows": [
@@ -115,18 +70,6 @@
         "t001-opencadd-salpa"
       ],
       "file": "packages/t001-opencadd-salpa/workflows/t001-opencadd-pipeline.json",
-      "author": "BoundaryComputing"
-    },
-    {
-      "id": "t001-opencadd-pipeline-v3",
-      "name": "TeachOpenCADD T001 — ChEMBL Compound Activity (v3)",
-      "description": "Restored v3 pipeline snapshot.",
-      "category": "cheminformatics",
-      "difficulty": "beginner",
-      "estimated_time": "1-3 minutes",
-      "tags": ["OpenCADD", "v3"],
-      "required_packages": ["t001-opencadd-salpa-v3"],
-      "file": "packages/t001-opencadd-salpa-v3/workflows/t001-opencadd-pipeline-v3.json",
       "author": "BoundaryComputing"
     }
   ]

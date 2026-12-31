@@ -1,15 +1,24 @@
+## [0.0.6] — 2026-12-31
+
+### Removed
+- **`packages/t001-opencadd-salpa-v3/`** and its registry/workflow
+  entries. The snapshot was restored in 871db0e to A/B-compare against
+  the current package while chasing the "chembl-target not installed"
+  error. That error turned out to be stale Salpa desktop-app state
+  from an earlier broken install — closing and re-opening the app
+  cleared it on 0.0.5, no code change required. The v3 snapshot is no
+  longer needed; git history still has it at tag-free commit 871db0e.
+
 ## [0.0.5] — 2026-12-31
 
-### Fixed
-- **Revert pixi Python pin to `>=3.10,<3.13`.** The strict `python = "3.12.*"`
-  introduced in 0.0.3 was meant to satisfy `salpa validate`'s E8 warning
-  about bocoflow_core requiring 3.12, but on Windows it apparently
-  prevented the env from resolving cleanly, which cascaded into
-  "package 'chembl-target' is not installed" at run time. The looser
-  range matches the restored v3 snapshot, which installs and runs
-  without this issue. The E8 warning stays, but it's a theoretical
-  failure (a Python *other than* 3.12 can't import bocoflow_core)
-  rather than an actual one — pixi resolves to 3.12 inside the range.
+### Note
+- The pixi Python pin was reverted from `"3.12.*"` back to
+  `">=3.10,<3.13"` here, but in hindsight that was not the fix — the
+  user had been running against stale Salpa-app state the whole time.
+  A full app close + reopen cleared the "chembl-target not installed"
+  error. The looser pin is kept because it matches the salpa-validate
+  guidance less strictly and the stricter one wasn't buying anything
+  real.
 
 ## [0.0.4] — 2026-12-31
 
