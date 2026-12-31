@@ -1,3 +1,28 @@
+## [0.0.7] — 2026-12-31
+
+### Changed
+- **`fetch_bioactivities` speed-up.** Two changes aimed at the slow 20-rows-
+  at-a-time behaviour observed when streaming large result sets from ChEMBL:
+  1. Call `qs.set_page_size(page_size)` on the queryset so each internal
+     API round-trip pulls the full batch instead of the client's default
+     ~20 rows.
+  2. Iterate the queryset directly (`for rec in qs: ...`) instead of
+     slicing it per chunk — the slicing pattern was fighting the client's
+     internal pager and returning truncated pages after the first slice.
+- **`DEFAULT_PAGE_SIZE` raised 100 → 1000** (ChEMBL's hard cap). Progress
+  is now reported every 1000 records via a new `PROGRESS_EVERY` constant.
+
+Together these should bring large EGFR-sized fetches (~177k rows) from
+"many hours" into the "a few minutes" range, dominated by ChEMBL's own
+per-call latency.
+
+### Trade-off
+- Retry granularity: the whole iteration is wrapped in one `retry_transient`
+  block instead of per-page retries. A transient 5xx mid-stream now causes a
+  restart of the whole fetch, up to the retry limit. Acceptable because the
+  bigger page size means ~50× fewer round-trips overall, and the old loop was
+  too slow to finish anyway.
+
 ## [0.0.6] — 2026-12-31
 
 ### Removed
