@@ -260,6 +260,7 @@ class ChemblBioactivities(Node):
                     "state: " + ", ".join(forced)
                 )
             log_message(f"Using ChEMBL target {chembl_target_id}; fields={fields}")
+            bioact_cache = os.path.join(working_path, "bioactivities_raw_cache.csv")
 
             if use_frozen:
                 if not frozen_file:
@@ -317,7 +318,6 @@ class ChemblBioactivities(Node):
                     log_message(msg)
                     stream_log(msg, node_id=self.node_id, progress=15)
 
-                bioact_cache = os.path.join(working_path, "bioactivities_raw_cache.csv")
                 df = fetch_bioactivities(
                     chembl_target_id,
                     activity_type=activity_type,
@@ -336,6 +336,16 @@ class ChemblBioactivities(Node):
             log_message(f"Wrote {len(df)} bioactivity rows to {csv_path}")
             stream_log(f"Wrote {len(df)} cleaned rows to bioactivities.csv",
                        node_id=self.node_id, progress=95)
+
+            # The raw cache is a resume aid, not a durable output.
+            # Only delete it on a clean full fetch (not on frozen-data runs,
+            # where the cache was never written in the first place).
+            try:
+                if os.path.exists(bioact_cache):
+                    os.remove(bioact_cache)
+                    log_message(f"Removed resume cache {bioact_cache}")
+            except Exception as e:
+                log_message(f"Could not remove resume cache: {e}")
 
             result.files["output"]["bioactivities"] = self.format_output_path(csv_path)
             result.data.update(

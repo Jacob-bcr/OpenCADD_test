@@ -1,3 +1,12 @@
+## [0.0.12] — 2026-12-31
+
+### Changed
+- **Delete `bioactivities_raw_cache.csv` on a successful run.** The raw
+  cache is a resume aid, not a durable output; keeping it around after a
+  clean finish just clutters `working_path`. `node.py` now removes it
+  right after `bioactivities.csv` is written (frozen-data runs are
+  unaffected — they never create the cache).
+
 ## [0.0.11] — 2026-12-31
 
 ### Changed
