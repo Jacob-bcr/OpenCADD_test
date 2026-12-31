@@ -58,7 +58,7 @@
   "workflows": [
   
     {
-      "id": "t001-opencadd-pipeline-v2.1",
+      "id": "t001-opencadd-pipeline-v2",
       "name": "TeachOpenCADD T001 — ChEMBL Compound Activity",
       "description": "First step of the OpenCADD pipeline",
       "category": "cheminformatics",
