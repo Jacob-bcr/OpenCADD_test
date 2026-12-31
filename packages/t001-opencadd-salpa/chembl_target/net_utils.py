@@ -5,12 +5,12 @@ whole package or a single node is installed).
 
 Retry semantics:
 - 3 attempts by default, 2s/4s/8s exponential backoff.
-- Retried: chembl_webresource_client.http_errors.HttpBadGateway /
-  HttpServiceUnavailable / HttpGatewayTimeout, requests'
-  ConnectionError / Timeout / ChunkedEncodingError. A string-match fallback
-  catches the module-import 'Exception("Error getting schema ... status 504 ...")'
-  raised by chembl_webresource_client.new_client at import time, which does
-  not use the typed classes.
+- Retried: chembl_webresource_client.http_errors.HttpApplicationError (500) /
+  HttpBadGateway (502) / HttpServiceUnavailable (503) / HttpGatewayTimeout
+  (504), requests' ConnectionError / Timeout / ChunkedEncodingError. A
+  string-match fallback catches module-import exceptions
+  ("Error getting schema ... status 5xx ...") and the HTML error pages
+  EBI returns on 500s, which don't go through the typed classes.
 - After the last attempt the original exception is re-raised unchanged.
 """
 
@@ -25,11 +25,15 @@ T = TypeVar("T")
 def _is_retryable(exc: BaseException) -> bool:
     try:
         from chembl_webresource_client.http_errors import (
+            HttpApplicationError,
             HttpBadGateway,
             HttpGatewayTimeout,
             HttpServiceUnavailable,
         )
-        if isinstance(exc, (HttpBadGateway, HttpGatewayTimeout, HttpServiceUnavailable)):
+        # HttpApplicationError is the chembl client's class for upstream 500s
+        # (EBI returns an HTML error page under load); treat as transient.
+        if isinstance(exc, (HttpApplicationError, HttpBadGateway,
+                            HttpGatewayTimeout, HttpServiceUnavailable)):
             return True
     except ImportError:
         pass
@@ -48,13 +52,20 @@ def _is_retryable(exc: BaseException) -> bool:
 
     msg = str(exc)
     retryable_markers = (
+        "status 500",
         "status 502",
         "status 503",
         "status 504",
+        "Error: 500",
+        "Error: 502",
+        "Error: 503",
+        "Error: 504",
         "Bad Gateway",
         "Service Unavailable",
         "Gateway Time-out",
         "GatewayTimeout",
+        "technical error",  # EBI 500 HTML page
+        "currently unavailable",  # EBI 500 HTML page
         "timed out",
         "Connection reset",
         "ConnectionResetError",

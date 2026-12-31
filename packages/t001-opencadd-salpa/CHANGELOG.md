@@ -1,3 +1,21 @@
+## [0.0.10] — 2026-12-31
+
+### Fixed
+- **Retry on HTTP 500 from ChEMBL.** The `retry_transient` helper in
+  `net_utils.py` only classified 502/503/504 as transient. A real
+  response from EBI under load returns a 500 with an HTML error page
+  ("There was a technical error / currently unavailable"), raised by
+  `chembl_webresource_client` as `HttpApplicationError`. That wasn't in
+  our retryable set, so the fetch died on the first 500 instead of
+  backing off and retrying.
+  - Added `HttpApplicationError` to the typed retry list.
+  - Added `"status 500"`, `"Error: 500"`, `"technical error"`, and
+    `"currently unavailable"` to the string-match fallback so the EBI
+    HTML error page is recognized even if the typed import isn't
+    available.
+- Same fix applied in all three nodes (`net_utils.py` is copied into
+  each node directory).
+
 ## [0.0.9] — 2026-12-31
 
 ### Changed
