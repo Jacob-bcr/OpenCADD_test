@@ -5,7 +5,7 @@
   "packages": [
     {
       "name": "t001-opencadd-salpa",
-      "version": "0.0.7",
+      "version": "0.0.8",
       "description": "Three-node Salpa port of TeachOpenCADD T001: ChEMBL compound-activity data acquisition for a target (default EGFR / P00533).",
       "display_name": "T001 OpenCADD — ChEMBL Compound Activity",
       "category": "Cheminformatics",

@@ -16,8 +16,7 @@ except ImportError:
     from net_utils import retry_transient
 
 
-DEFAULT_PAGE_SIZE = 1000
-PROGRESS_EVERY = 1000
+DEFAULT_PAGE_SIZE = 500
 
 
 BIOACTIVITY_FIELDS_REQUIRED: Tuple[str, ...] = (
@@ -176,28 +175,26 @@ def fetch_bioactivities(
     on_page: Optional[Callable[[int, int, Optional[int]], None]] = None,
     on_retry: Optional[Callable[[int, BaseException, float], None]] = None,
 ) -> pd.DataFrame:
-    """ChEMBL bioactivity fetch, streamed directly from the queryset.
+    """Chunked ChEMBL bioactivity fetch with per-chunk retry.
 
-    Uses two speed-ups over the previous slicing loop:
+    Two complementary speed-ups vs. the pre-0.0.7 version:
 
-    1. **Max out the client's internal page size.** `chembl_webresource_client`
-       defaults to ~20 rows per API round-trip. We call `set_page_size` on the
-       queryset (up to ChEMBL's hard cap of 1000) so each round-trip pulls the
-       full batch — roughly 50× fewer HTTP calls.
-    2. **Iterate the queryset directly** instead of `list(qs[off:off+N])` per
-       chunk. The old slicing pattern interacted badly with the client's
-       internal pager: after the first slice, subsequent offsets were returning
-       truncated ~20-row pages regardless of the requested slice size. Direct
-       iteration lets the client drive its own pagination end-to-end.
+    1. **Match the client's internal page size to our chunk size** via
+       `qs.set_page_size(page_size)`. Without this, each of our slices
+       was being served from the client's default page size (~20) and
+       taking many internal HTTP calls per slice; with it, one slice is
+       one HTTP call.
+    2. **Keep slicing (not `for rec in qs:`) so each chunk retries
+       independently.** Wrapping the whole stream in one retry (the
+       0.0.7 experiment) meant a mid-run 504 wasted everything collected
+       so far — unworkable for 177k-row queries where ChEMBL latency is
+       already high.
 
-    Retry: the whole iteration is wrapped in `retry_transient`. A transient
-    5xx mid-stream costs us a restart (vs. the old per-chunk retry), but with
-    the big page size the total round-trip count is small enough that the
-    restart cost is still much lower than the old per-chunk loop.
-
-    `on_page(rows_so_far, rows_so_far, total_or_none)` is called every
-    `PROGRESS_EVERY` records (the second arg is kept for signature stability
-    with the old "next_offset" positional).
+    `page_size=500` is a deliberate middle ground: big enough to cut
+    round-trips by ~25× compared to the client default, small enough that
+    ChEMBL's per-call latency on deep-offset slices stays below gateway
+    timeouts most of the time. Bumping to 1000 (ChEMBL's cap) causes
+    first-call 504s on large targets like EGFR.
     """
     def _init() -> Any:
         from chembl_webresource_client.new_client import new_client
@@ -207,7 +204,6 @@ def fetch_bioactivities(
             target_chembl_id, activity_type, assay_type, relations
         )
         qs = api.filter(**kwargs).only(*fields)
-        # Tell the client to request the largest allowed batch per API call.
         if hasattr(qs, "set_page_size"):
             try:
                 qs.set_page_size(page_size)
@@ -217,33 +213,34 @@ def fetch_bioactivities(
 
     qs = retry_transient(_init, on_retry=on_retry)
 
-    # Best-effort total count so the node can report "k / total".
+    # Best-effort total count so the node can report "page k / total".
     total: Optional[int]
     try:
         total = retry_transient(lambda: int(len(qs)), on_retry=on_retry)
     except Exception:
         total = None
 
-    def _consume() -> List[dict]:
-        rows: List[dict] = []
-        last_report = 0
-        for rec in qs:
-            rows.append(rec)
-            if on_page is not None and len(rows) - last_report >= PROGRESS_EVERY:
-                try:
-                    on_page(len(rows), len(rows), total)
-                except Exception:
-                    pass
-                last_report = len(rows)
-        return rows
+    all_rows: List[dict] = []
+    offset = 0
+    while True:
+        def _fetch_page(off: int = offset) -> List[dict]:
+            return list(qs[off:off + page_size])
 
-    all_rows = retry_transient(_consume, on_retry=on_retry)
-    # One final tick so the UI sees the exact end count.
-    if on_page is not None:
-        try:
-            on_page(len(all_rows), len(all_rows), total)
-        except Exception:
-            pass
+        page = retry_transient(_fetch_page, on_retry=on_retry)
+        if not page:
+            break
+        all_rows.extend(page)
+        if on_page is not None:
+            try:
+                on_page(len(all_rows), offset + len(page), total)
+            except Exception:
+                pass
+        # Advance by what we actually received. A short page can happen mid-run
+        # (e.g. upstream proxy truncation) and must NOT be treated as end-of-data.
+        # Stop only on an empty page (above) or when we've covered `total`.
+        offset += len(page)
+        if total is not None and offset >= total:
+            break
 
     df = pd.DataFrame.from_records(all_rows)
     return clean_bioactivities(df, units=units, relations=relations)

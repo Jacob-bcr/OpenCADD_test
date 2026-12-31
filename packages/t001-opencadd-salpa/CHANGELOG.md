@@ -1,3 +1,23 @@
+## [0.0.8] — 2026-12-31
+
+### Fixed
+- **Revert from direct-iteration back to chunked slicing with per-chunk
+  retry.** The 0.0.7 approach wrapped the entire stream in one
+  `retry_transient` block, so a mid-run 504 wasted every row collected
+  so far. On a 177k-row EGFR fetch this surfaced as "5 minutes in, first
+  504, zero data retained". Restoring the slicing loop means a transient
+  5xx only costs the current chunk.
+
+### Changed
+- **`DEFAULT_PAGE_SIZE` 1000 → 500.** ChEMBL's 1000-row ceiling turned
+  out to be too aggressive for the first call on large targets (first
+  call at `offset=0, limit=1000` was 504-ing on EGFR). 500 is a middle
+  ground: still ~25× fewer round-trips than the pre-set_page_size
+  default, but small enough that the server tends to answer inside
+  gateway-timeout limits.
+- Kept `qs.set_page_size(page_size)` from 0.0.7 so each of our slices
+  matches one HTTP call — that's where the actual speed-up came from.
+
 ## [0.0.7] — 2026-12-31
 
 ### Changed

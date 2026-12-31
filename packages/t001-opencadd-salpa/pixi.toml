@@ -1,6 +1,6 @@
 [project]
 name = "t001_opencadd_salpa"
-version = "0.0.7"
+version = "0.0.8"
 description = "Shared environment for the T001 OpenCADD Salpa port, (field-selectable ChEMBL queries)."
 channels = ["conda-forge"]
 platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
