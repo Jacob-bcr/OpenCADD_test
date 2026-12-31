@@ -1,15 +1,15 @@
 {
   "version": "2.0",
   "template_info": {
-    "id": "t001-opencadd-pipeline-v2",
-    "name": "TeachOpenCADD T001 — ChEMBL Compound Activity (v2)",
+    "id": "t001-opencadd-pipeline-v3",
+    "name": "TeachOpenCADD T001 — ChEMBL Compound Activity (v3)",
     "description": "Second-generation port of TeachOpenCADD Talktorial T001. Adds field-level .only(...) checklists on steps 1 and 2, a per-relation checklist on step 2 (default only '='), and an overridable ChEMBL target ID on step 2. Defaults reproduce v1's behaviour exactly.",
-    "required_packages": ["t001-opencadd-salpa-v2.1"],
+    "required_packages": ["t001-opencadd-salpa-v3.1"],
     "category": "cheminformatics",
     "difficulty": "beginner",
     "tags": [
       "cheminformatics", "chembl", "ic50", "pic50",
-      "teachopencadd", "ligand-discovery", "data-acquisition", "rdkit", "v2"
+      "teachopencadd", "ligand-discovery", "data-acquisition", "rdkit", "v3"
     ],
     "author": "BoundaryComputing",
     "estimated_time": "1-3 minutes",
@@ -23,7 +23,7 @@
     ]
   },
   "metadata": {
-    "name": "TeachOpenCADD T001 — ChEMBL Compound Activity (v2)",
+    "name": "TeachOpenCADD T001 — ChEMBL Compound Activity (v3)",
     "environment": "local",
     "status": "draft",
     "nodeCount": 3,
@@ -33,14 +33,14 @@
     "path": ""
   },
   "react": {
-    "id": "f6a711c6-55f8-4b7c-8bad-t001opencdv2",
+    "id": "f6a711c6-55f8-4b7c-8bad-t001opencdv3",
     "offsetX": 0,
     "offsetY": 0,
     "zoom": 100,
     "gridSize": 20,
     "layers": [
       {
-        "id": "60fca827-3a1c-4725-baa5-63fdc1cd8v20",
+        "id": "60fca827-3a1c-4725-baa5-63fdc1cd8v30",
         "type": "diagram-links",
         "isSvg": true,
         "transformed": true,
@@ -84,7 +84,7 @@
         }
       },
       {
-        "id": "262f1be3-a3d4-4ab0-8951-877d70a2v200",
+        "id": "262f1be3-a3d4-4ab0-8951-877d70a2v300",
         "type": "diagram-nodes",
         "isSvg": false,
         "transformed": true,
@@ -103,7 +103,7 @@
             "options": {
               "id": "aaaaaaaa-0000-0000-0000-000000000001",
               "node_key": "ChemblTarget",
-              "name": "ChEMBL Target Lookup (v2)",
+              "name": "ChEMBL Target Lookup (v3)",
               "filename": "node",
               "node_type": "default",
               "description": "Look up a ChEMBL target by UniProt accession, with selectable target fields.",
@@ -111,11 +111,11 @@
               "num_out": 1,
               "category": "Cheminformatics",
               "tags": [],
-              "package_name": "chembl-target-v2",
-              "hashtags": ["chembl", "target", "uniprot", "cheminformatics", "cadd", "teachopencadd", "ligand-discovery", "v2"],
+              "package_name": "chembl-target-v3",
+              "hashtags": ["chembl", "target", "uniprot", "cheminformatics", "cadd", "teachopencadd", "ligand-discovery", "v3"],
               "from_registry": true,
               "icon": {"type": "emoji", "data": "🎯"},
-              "doc": "Look up a ChEMBL target by UniProt accession (v2 — field-selectable).",
+              "doc": "Look up a ChEMBL target by UniProt accession (v3 — field-selectable).",
               "options": {
                 "uniprot_id": "P00533",
                 "case_name": "",
@@ -200,7 +200,7 @@
             "options": {
               "id": "bbbbbbbb-0000-0000-0000-000000000002",
               "node_key": "ChemblBioactivities",
-              "name": "ChEMBL Bioactivities (v2)",
+              "name": "ChEMBL Bioactivities (v3)",
               "filename": "node",
               "node_type": "default",
               "description": "Fetch ChEMBL bioactivities for the target from the predecessor (or an overridden ID), with selectable fields and relations.",
@@ -208,11 +208,11 @@
               "num_out": 1,
               "category": "Cheminformatics",
               "tags": [],
-              "package_name": "chembl-bioactivities-v2",
-              "hashtags": ["chembl", "bioactivity", "ic50", "cheminformatics", "cadd", "teachopencadd", "activity-data", "v2"],
+              "package_name": "chembl-bioactivities-v3",
+              "hashtags": ["chembl", "bioactivity", "ic50", "cheminformatics", "cadd", "teachopencadd", "activity-data", "v3"],
               "from_registry": true,
               "icon": {"type": "emoji", "data": "📊"},
-              "doc": "Fetch and filter ChEMBL bioactivities (v2 — field + relation selectable).",
+              "doc": "Fetch and filter ChEMBL bioactivities (v3 — field + relation selectable).",
               "options": {
                 "activity_type": "IC50",
                 "units": "nM",
@@ -365,7 +365,7 @@
             "options": {
               "id": "cccccccc-0000-0000-0000-000000000003",
               "node_key": "ChemblCompoundsMerge",
-              "name": "ChEMBL Compounds & Merge (v2)",
+              "name": "ChEMBL Compounds & Merge (v3)",
               "filename": "node",
               "node_type": "default",
               "description": "Fetch canonical SMILES, merge, compute pIC50, render top-N.",
@@ -373,8 +373,8 @@
               "num_out": 1,
               "category": "Cheminformatics",
               "tags": [],
-              "package_name": "chembl-compounds-merge-v2",
-              "hashtags": ["chembl", "rdkit", "pic50", "smiles", "cheminformatics", "cadd", "teachopencadd", "ligand-discovery", "v2"],
+              "package_name": "chembl-compounds-merge-v3",
+              "hashtags": ["chembl", "rdkit", "pic50", "smiles", "cheminformatics", "cadd", "teachopencadd", "ligand-discovery", "v3"],
               "from_registry": true,
               "icon": {"type": "emoji", "data": "🧪"},
               "doc": "Fetch SMILES, merge with bioactivities, compute pIC50, draw top-N.",
@@ -429,7 +429,7 @@
     "graph": {},
     "nodes": [
       {
-        "name": "ChEMBL Target Lookup (v2)",
+        "name": "ChEMBL Target Lookup (v3)",
         "node_id": "aaaaaaaa-0000-0000-0000-000000000001",
         "node_key": "ChemblTarget",
         "node_type": "default",
@@ -449,7 +449,7 @@
           "extra_fields": "",
           "force_to_run": false
         },
-        "package_name": "chembl-target-v2",
+        "package_name": "chembl-target-v3",
         "from_registry": true,
         "data": null,
         "is_global": false,
@@ -457,20 +457,20 @@
         "num_in": 1,
         "num_out": 1,
         "category": "io",
-        "tags": ["chembl", "target", "uniprot", "cheminformatics", "cadd", "teachopencadd", "v2"],
+        "tags": ["chembl", "target", "uniprot", "cheminformatics", "cadd", "teachopencadd", "v3"],
         "custom_nodes_dir": null,
         "_node_dir": "",
         "EXECUTION_STRATEGY": "pixi_subprocess",
         "ENVIRONMENT": {
           "type": "pixi",
-          "name": "t001_opencadd_salpa_v2",
+          "name": "t001_opencadd_salpa_v3",
           "pixi_toml": ""
         },
         "option_replace": {},
         "id": "aaaaaaaa-0000-0000-0000-000000000001"
       },
       {
-        "name": "ChEMBL Bioactivities (v2)",
+        "name": "ChEMBL Bioactivities (v3)",
         "node_id": "bbbbbbbb-0000-0000-0000-000000000002",
         "node_key": "ChemblBioactivities",
         "node_type": "default",
@@ -507,7 +507,7 @@
           "extra_fields": "",
           "force_to_run": false
         },
-        "package_name": "chembl-bioactivities-v2",
+        "package_name": "chembl-bioactivities-v3",
         "from_registry": true,
         "data": null,
         "is_global": false,
@@ -515,20 +515,20 @@
         "num_in": 1,
         "num_out": 1,
         "category": "io",
-        "tags": ["chembl", "bioactivity", "ic50", "cheminformatics", "cadd", "teachopencadd", "v2"],
+        "tags": ["chembl", "bioactivity", "ic50", "cheminformatics", "cadd", "teachopencadd", "v3"],
         "custom_nodes_dir": null,
         "_node_dir": "",
         "EXECUTION_STRATEGY": "pixi_subprocess",
         "ENVIRONMENT": {
           "type": "pixi",
-          "name": "t001_opencadd_salpa_v2",
+          "name": "t001_opencadd_salpa_v3",
           "pixi_toml": ""
         },
         "option_replace": {},
         "id": "bbbbbbbb-0000-0000-0000-000000000002"
       },
       {
-        "name": "ChEMBL Compounds & Merge (v2)",
+        "name": "ChEMBL Compounds & Merge (v3)",
         "node_id": "cccccccc-0000-0000-0000-000000000003",
         "node_key": "ChemblCompoundsMerge",
         "node_type": "default",
@@ -540,7 +540,7 @@
           "output_dir": "",
           "force_to_run": false
         },
-        "package_name": "chembl-compounds-merge-v2",
+        "package_name": "chembl-compounds-merge-v3",
         "from_registry": true,
         "data": null,
         "is_global": false,
@@ -548,13 +548,13 @@
         "num_in": 1,
         "num_out": 1,
         "category": "io",
-        "tags": ["chembl", "rdkit", "pic50", "smiles", "cheminformatics", "cadd", "teachopencadd", "v2"],
+        "tags": ["chembl", "rdkit", "pic50", "smiles", "cheminformatics", "cadd", "teachopencadd", "v3"],
         "custom_nodes_dir": null,
         "_node_dir": "",
         "EXECUTION_STRATEGY": "pixi_subprocess",
         "ENVIRONMENT": {
           "type": "pixi",
-          "name": "t001_opencadd_salpa_v2",
+          "name": "t001_opencadd_salpa_v3",
           "pixi_toml": ""
         },
         "option_replace": {},
