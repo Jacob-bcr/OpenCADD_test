@@ -5,9 +5,9 @@ description = "Look up a ChEMBL target by UniProt accession, with selectable.onl
 author = "BoundaryComputing"
 license = "MIT"
 
-[dependencies]
-chembl-webresource-client = ">=0.10"
-pandas = ">=1.5"
+# [dependencies]
+# chembl-webresource-client = ">=0.10"
+# pandas = ">=1.5"
 
 [node]
 class_name = "ChemblTarget"
