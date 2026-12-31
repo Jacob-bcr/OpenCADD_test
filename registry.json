@@ -34,8 +34,7 @@
           ] 
         },
         { 
-          "name": 
-          "chembl-bioactivities",    
+          "name": "chembl-bioactivities",    
           "display_name": "ChEMBL Bioactivities",     
           "class_name": "ChemblBioactivities",  
           "description": "t.b.m", 
