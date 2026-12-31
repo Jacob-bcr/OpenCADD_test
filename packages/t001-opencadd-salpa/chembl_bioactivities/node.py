@@ -309,6 +309,15 @@ class ChemblBioactivities(Node):
                     log_message(msg)
                     stream_log(msg, node_id=self.node_id, progress=20)
 
+                def _on_resume(cached_count: int) -> None:
+                    msg = (
+                        f"Resuming from on-disk cache: {cached_count} rows "
+                        f"already saved; fetch will continue from offset {cached_count}"
+                    )
+                    log_message(msg)
+                    stream_log(msg, node_id=self.node_id, progress=15)
+
+                bioact_cache = os.path.join(working_path, "bioactivities_raw_cache.csv")
                 df = fetch_bioactivities(
                     chembl_target_id,
                     activity_type=activity_type,
@@ -316,8 +325,10 @@ class ChemblBioactivities(Node):
                     relations=relations,
                     assay_type=assay_type,
                     fields=fields,
+                    cache_path=bioact_cache,
                     on_page=_on_page,
                     on_retry=_on_retry,
+                    on_resume=_on_resume,
                 )
 
             csv_path = os.path.join(working_path, "bioactivities.csv")

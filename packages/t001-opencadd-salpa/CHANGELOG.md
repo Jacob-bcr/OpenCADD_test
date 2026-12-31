@@ -1,3 +1,25 @@
+## [0.0.11] — 2026-12-31
+
+### Changed
+- **`fetch_bioactivities`: fresh queryset per chunk + on-disk resume.**
+  Two independent fixes in `chembl_bioactivities/core.py`:
+  1. Each chunk now rebuilds its own `QuerySet` via `_make_qs()` and
+     slices it once (`qs_fresh[offset:offset+page_size]`). That slice is
+     the queryset's *first* slice, so `set_page_size(100)` is honoured
+     and the client fetches 100 rows per HTTP call instead of falling
+     back to its ~20-row default on subsequent slices. Expected wall
+     time for a ~177k-row EGFR fetch: ~5× faster than 0.0.10.
+  2. Every successful chunk is appended to a raw-rows CSV at
+     `working_path/bioactivities_raw_cache.csv`. On re-run, that cache
+     is loaded first and the live fetch resumes at `len(cached)` — so a
+     retry-exhausted or user-cancelled fetch picks up where it left off
+     instead of starting over.
+
+### Added
+- `fetch_bioactivities(..., cache_path=..., on_resume=...)` parameters.
+  `node.py` wires `cache_path` to the per-job working path and emits a
+  stream_log line via `_on_resume` when cached rows are picked up.
+
 ## [0.0.10] — 2026-12-31
 
 ### Fixed

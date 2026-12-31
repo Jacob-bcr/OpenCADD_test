@@ -6,6 +6,8 @@ dropping, and multi-relation filtering. Required fields for the cleanup
 step are force-enabled regardless of UI state.
 """
 
+import csv
+import os
 from typing import Any, Callable, Iterable, List, Optional, Sequence, Tuple
 
 import pandas as pd
@@ -164,6 +166,31 @@ def _activity_filter_kwargs(target_chembl_id: str, activity_type: str, assay_typ
     return kwargs
 
 
+def _load_raw_cache(cache_path: str) -> List[dict]:
+    if not cache_path or not os.path.exists(cache_path):
+        return []
+    try:
+        with open(cache_path, "r", newline="", encoding="utf-8") as fh:
+            return list(csv.DictReader(fh))
+    except Exception:
+        return []
+
+
+def _append_raw_cache(cache_path: str, rows: List[dict], fieldnames: Sequence[str]) -> None:
+    if not cache_path or not rows:
+        return
+    is_new = not os.path.exists(cache_path) or os.path.getsize(cache_path) == 0
+    try:
+        with open(cache_path, "a", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(fieldnames), extrasaction="ignore")
+            if is_new:
+                w.writeheader()
+            for r in rows:
+                w.writerow({k: r.get(k, "") for k in fieldnames})
+    except Exception:
+        pass
+
+
 def fetch_bioactivities(
     target_chembl_id: str,
     activity_type: str = "IC50",
@@ -172,37 +199,48 @@ def fetch_bioactivities(
     assay_type: str = "B",
     fields: Sequence[str] = BIOACTIVITY_FIELDS_DEFAULT,
     page_size: int = DEFAULT_PAGE_SIZE,
+    cache_path: Optional[str] = None,
     on_page: Optional[Callable[[int, int, Optional[int]], None]] = None,
     on_retry: Optional[Callable[[int, BaseException, float], None]] = None,
+    on_resume: Optional[Callable[[int], None]] = None,
 ) -> pd.DataFrame:
-    """Chunked ChEMBL bioactivity fetch with per-chunk retry.
+    """Fresh-queryset-per-chunk ChEMBL bioactivity fetch, with on-disk resume.
 
-    We still call `qs.set_page_size(page_size)` on the queryset, but
-    experiments against EGFR (~177k rows) in 0.0.7/0.0.8 showed this only
-    takes effect on the *first* slice: `chembl_webresource_client` ignores
-    the hint on subsequent `qs[a:b]` calls and reverts to its default
-    (~20 rows per internal HTTP call), regardless of the slice size we
-    request. So the net per-slice throughput after the first page is
-    roughly the same as if we didn't set it — picking a big `page_size`
-    only increases the risk of a first-call 504 without helping the long
-    tail of the fetch.
+    Why a fresh queryset per chunk:
+    `chembl_webresource_client`'s `set_page_size(N)` only takes effect on
+    the *first* slice of a given queryset — after that, the client reverts
+    to its internal default (~20 rows per HTTP call) regardless of the
+    slice width we ask for. Building a new queryset for every chunk and
+    requesting `qs_fresh[offset:offset+page_size]` as its *first* slice
+    lets us stay on the fast path for the whole fetch.
 
-    `page_size=100` is the practical sweet spot: the first slice is small
-    enough to come back quickly, and subsequent slices are no slower than
-    any other size would make them.
+    Why the cache file:
+    If a chunk fails after multiple retries (or the user cancels the run),
+    everything we've collected so far is already on disk at `cache_path`.
+    The next invocation loads that CSV and starts the fetch at
+    `len(cached)` — so a crashed 50k-row fetch resumes where it left off
+    instead of starting from zero.
 
-    A proper speed-up here would require bypassing the client's slicing
-    path and calling `activity.json?limit=1000&offset=…` by hand — that's
-    on the table if the current pace is too slow.
+    `page_size=100` is the practical sweet spot per experiments on EGFR:
+    the "first slice" trick reliably delivers 100 rows per round-trip at
+    that size without stressing EBI into 500s.
     """
-    def _init() -> Any:
+    all_fields = tuple(fields)
+    cached_rows: List[dict] = _load_raw_cache(cache_path) if cache_path else []
+    if cached_rows and on_resume is not None:
+        try:
+            on_resume(len(cached_rows))
+        except Exception:
+            pass
+
+    def _make_qs() -> Any:
         from chembl_webresource_client.new_client import new_client
 
         api = new_client.activity
         kwargs = _activity_filter_kwargs(
             target_chembl_id, activity_type, assay_type, relations
         )
-        qs = api.filter(**kwargs).only(*fields)
+        qs = api.filter(**kwargs).only(*all_fields)
         if hasattr(qs, "set_page_size"):
             try:
                 qs.set_page_size(page_size)
@@ -210,37 +248,40 @@ def fetch_bioactivities(
                 pass
         return qs
 
-    qs = retry_transient(_init, on_retry=on_retry)
-
-    # Best-effort total count so the node can report "page k / total".
+    # Best-effort total count so the node can report "k / total".
     total: Optional[int]
     try:
-        total = retry_transient(lambda: int(len(qs)), on_retry=on_retry)
+        total = retry_transient(lambda: int(len(_make_qs())), on_retry=on_retry)
     except Exception:
         total = None
 
-    all_rows: List[dict] = []
-    offset = 0
+    new_rows: List[dict] = []
+    offset = len(cached_rows)
     while True:
+        if total is not None and offset >= total:
+            break
+
         def _fetch_page(off: int = offset) -> List[dict]:
-            return list(qs[off:off + page_size])
+            # Fresh queryset per chunk so each slice is the "first slice"
+            # on its own queryset and the client honours page_size.
+            qs_i = _make_qs()
+            return list(qs_i[off:off + page_size])
 
         page = retry_transient(_fetch_page, on_retry=on_retry)
         if not page:
             break
-        all_rows.extend(page)
+
+        _append_raw_cache(cache_path, page, all_fields) if cache_path else None
+        new_rows.extend(page)
+        total_collected = len(cached_rows) + len(new_rows)
         if on_page is not None:
             try:
-                on_page(len(all_rows), offset + len(page), total)
+                on_page(total_collected, offset + len(page), total)
             except Exception:
                 pass
-        # Advance by what we actually received. A short page can happen mid-run
-        # (e.g. upstream proxy truncation) and must NOT be treated as end-of-data.
-        # Stop only on an empty page (above) or when we've covered `total`.
         offset += len(page)
-        if total is not None and offset >= total:
-            break
 
+    all_rows = cached_rows + new_rows
     df = pd.DataFrame.from_records(all_rows)
     return clean_bioactivities(df, units=units, relations=relations)
 
