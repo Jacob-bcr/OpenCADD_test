@@ -1,94 +1,275 @@
 """
-chembl_bioactivities core — pure Python logic, no BoCoFlow dependencies.
+chembl_bioactivities core — pure Python logic.
 
-Provides:
-- Live ChEMBL bioactivity queries (chembl_webresource_client)
-- Frozen-CSV reading for reproducible/CI runs
-- Shared cleaning: drop nulls, filter units, dedupe on molecule, rename
-  standard_value -> IC50 / standard_units -> units
+Adds.only() field selection, extra-field text parsing with unknown-field
+dropping, and multi-relation filtering. Required fields for the cleanup
+step are force-enabled regardless of UI state.
 """
+
+from typing import Any, Callable, Iterable, List, Optional, Sequence, Tuple
 
 import pandas as pd
 
+try:
+ from.net_utils import retry_transient
+except ImportError:
+ from net_utils import retry_transient
 
-BIOACTIVITY_FIELDS = (
-    "activity_id",
-    "assay_chembl_id",
-    "assay_description",
-    "assay_type",
-    "molecule_chembl_id",
-    "type",
-    "standard_units",
-    "relation",
-    "standard_value",
-    "target_chembl_id",
-    "target_organism",
+
+DEFAULT_PAGE_SIZE = 100
+
+
+BIOACTIVITY_FIELDS_REQUIRED: Tuple[str,...] = (
+ "molecule_chembl_id",
+ "standard_value",
+ "standard_units",
+ "relation",
 )
+
+BIOACTIVITY_FIELDS_DEFAULT: Tuple[str,...] = (
+ "activity_id",
+ "assay_chembl_id",
+ "assay_description",
+ "assay_type",
+ "molecule_chembl_id",
+ "type",
+ "standard_units",
+ "relation",
+ "standard_value",
+ "target_chembl_id",
+ "target_organism",
+)
+
+BIOACTIVITY_FIELDS_OPTIONAL: Tuple[str,...] = (
+ "pchembl_value",
+ "data_validity_comment",
+ "upper_value",
+ "canonical_smiles",
+)
+
+BIOACTIVITY_FIELDS_KNOWN: Tuple[str,...] = tuple(
+ sorted(
+ set(BIOACTIVITY_FIELDS_DEFAULT)
+ | set(BIOACTIVITY_FIELDS_OPTIONAL)
+ | {
+ "activity_comment",
+ "bao_endpoint",
+ "bao_format",
+ "bao_label",
+ "document_chembl_id",
+ "document_journal",
+ "document_year",
+ "ligand_efficiency",
+ "molecule_pref_name",
+ "parent_molecule_chembl_id",
+ "potential_duplicate",
+ "qudt_units",
+ "record_id",
+ "src_id",
+ "standard_flag",
+ "standard_relation",
+ "standard_text_value",
+ "standard_type",
+ "standard_upper_value",
+ "target_pref_name",
+ "target_tax_id",
+ "text_value",
+ "toid",
+ "units",
+ "uo_units",
+ "value",
+ }
+)
+)
+
+RELATIONS_KNOWN: Tuple[str,...] = ("=", "<", "<=", ">", ">=", "~")
+
+
+def select_fields(
+ checked: Iterable[str],
+ extras_raw: str,
+ known: Sequence[str] = BIOACTIVITY_FIELDS_KNOWN,
+ required: Sequence[str] = BIOACTIVITY_FIELDS_REQUIRED,
+) -> Tuple[List[str], List[str], List[str]]:
+ """Merge checkbox + extras, drop unknowns, force required on.
+
+ Returns (selected_fields, dropped_unknowns, forced_required).
+ `forced_required` lists required fields that the caller had not ticked;
+ the node logs them so the user sees why their un-ticks were ignored.
+ """
+ known_set = set(known)
+ selected: List[str] = []
+ seen: set = set()
+ checked_set = {(c or "").strip() for c in checked if (c or "").strip()}
+
+ forced: List[str] = []
+ for name in required:
+ if name not in checked_set:
+ forced.append(name)
+ if name in known_set and name not in seen:
+ selected.append(name)
+ seen.add(name)
+
+ for name in checked_set:
+ if name in known_set and name not in seen:
+ selected.append(name)
+ seen.add(name)
+
+ dropped: List[str] = []
+ for raw in (extras_raw or "").replace(";", ",").split(","):
+ name = raw.strip()
+ if not name:
+ continue
+ if name not in known_set:
+ dropped.append(name)
+ continue
+ if name not in seen:
+ selected.append(name)
+ seen.add(name)
+
+ return selected, dropped, forced
+
+
+def select_relations(
+ checked: Iterable[str], known: Sequence[str] = RELATIONS_KNOWN
+) -> List[str]:
+ """Deduplicate and validate the checked relations. Falls back to ['='].
+
+ Unknown entries are silently dropped (the UI shouldn't produce any, but
+ the pure function is defensive for anyone calling it programmatically).
+ """
+ known_set = set(known)
+ out: List[str] = []
+ for name in checked:
+ name = (name or "").strip()
+ if name and name in known_set and name not in out:
+ out.append(name)
+ if not out:
+ out = ["="]
+ return out
+
+
+def _activity_filter_kwargs(target_chembl_id: str, activity_type: str, assay_type: str,
+ relations: Sequence[str]) -> dict:
+ kwargs = dict(
+ target_chembl_id=target_chembl_id,
+ type=activity_type,
+ assay_type=assay_type,
+)
+ rels = list(relations) or ["="]
+ if len(rels) == 1:
+ kwargs["relation"] = rels[0]
+ else:
+ kwargs["relation__in"] = rels
+ return kwargs
 
 
 def fetch_bioactivities(
-    target_chembl_id: str,
-    activity_type: str = "IC50",
-    units: str = "nM",
-    relation: str = "=",
-    assay_type: str = "B",
+ target_chembl_id: str,
+ activity_type: str = "IC50",
+ units: str = "nM",
+ relations: Sequence[str] = ("=",),
+ assay_type: str = "B",
+ fields: Sequence[str] = BIOACTIVITY_FIELDS_DEFAULT,
+ page_size: int = DEFAULT_PAGE_SIZE,
+ on_page: Optional[Callable[[int, int, Optional[int]], None]] = None,
+ on_retry: Optional[Callable[[int, BaseException, float], None]] = None,
 ) -> pd.DataFrame:
-    """Query ChEMBL's activity resource for a target, then clean the result."""
-    from chembl_webresource_client.new_client import new_client
+ """Chunked ChEMBL bioactivity fetch with per-page retry.
 
-    api = new_client.activity
-    records = api.filter(
-        target_chembl_id=target_chembl_id,
-        type=activity_type,
-        relation=relation,
-        assay_type=assay_type,
-    ).only(*BIOACTIVITY_FIELDS)
-    df = pd.DataFrame.from_records(records)
-    return clean_bioactivities(df, units=units)
+ The query is sliced into pages of `page_size` rows; each page is
+ fetched under `retry_transient`, so a transient 5xx on any single page
+ only costs that one page, not the whole query. `on_page(rows_so_far,
+ next_offset, total_or_none)` is called after every successful page
+ (the node emits a stream_log line from it); `on_retry` is forwarded to
+ the retry helper.
+ """
+ def _init() -> Any:
+ from chembl_webresource_client.new_client import new_client
+
+ api = new_client.activity
+ kwargs = _activity_filter_kwargs(
+ target_chembl_id, activity_type, assay_type, relations
+)
+ return api.filter(**kwargs).only(*fields)
+
+ qs = retry_transient(_init, on_retry=on_retry)
+
+ # Best-effort total count so the node can report "page k / total".
+ total: Optional[int]
+ try:
+ total = retry_transient(lambda: int(len(qs)), on_retry=on_retry)
+ except Exception:
+ total = None
+
+ all_rows: List[dict] = []
+ offset = 0
+ while True:
+ def _fetch_page(off: int = offset) -> List[dict]:
+ return list(qs[off:off + page_size])
+
+ page = retry_transient(_fetch_page, on_retry=on_retry)
+ if not page:
+ break
+ all_rows.extend(page)
+ if on_page is not None:
+ try:
+ on_page(len(all_rows), offset + len(page), total)
+ except Exception:
+ pass
+ if len(page) < page_size:
+ break
+ offset += page_size
+ if total is not None and offset >= total:
+ break
+
+ df = pd.DataFrame.from_records(all_rows)
+ return clean_bioactivities(df, units=units, relations=relations)
 
 
 def load_frozen_bioactivities(
-    path: str,
-    target_chembl_id: str,
-    units: str = "nM",
+ path: str,
+ target_chembl_id: str,
+ units: str = "nM",
+ relations: Sequence[str] = ("=",),
 ) -> pd.DataFrame:
-    """Read a frozen bioactivities CSV (or zipped CSV) and filter it the same way.
-
-    The file is expected to have the same column layout the live query produces;
-    the talktorial's EGFR_bioactivities_CHEMBL27.csv.zip fits this.
-    """
-    df = pd.read_csv(path)
-    if "target_chembl_id" in df.columns and target_chembl_id:
-        df = df[df["target_chembl_id"] == target_chembl_id]
-    return clean_bioactivities(df, units=units)
+ df = pd.read_csv(path)
+ if "target_chembl_id" in df.columns and target_chembl_id:
+ df = df[df["target_chembl_id"] == target_chembl_id]
+ return clean_bioactivities(df, units=units, relations=relations)
 
 
-def clean_bioactivities(df: pd.DataFrame, units: str = "nM") -> pd.DataFrame:
-    """Drop rows with any missing value, keep requested units, dedupe by molecule.
+def clean_bioactivities(
+ df: pd.DataFrame,
+ units: str = "nM",
+ relations: Sequence[str] = ("=",),
+) -> pd.DataFrame:
+ """Drop rows with any missing value, keep requested units and relations,
+ dedupe by molecule, rename standard_value->IC50 and standard_units->units.
+ """
+ if df.empty:
+ return df.reset_index(drop=True)
 
-    Also renames standard_value -> IC50 and standard_units -> units to match the
-    talktorial's downstream column names.
-    """
-    if df.empty:
-        return df.reset_index(drop=True)
+ df = df.dropna(axis=0, how="any")
+ if "standard_units" in df.columns:
+ df = df[df["standard_units"] == units]
+ if relations and "relation" in df.columns:
+ rels = list(relations)
+ df = df[df["relation"].isin(rels)]
+ if "molecule_chembl_id" in df.columns:
+ df = df.drop_duplicates("molecule_chembl_id", keep="first")
 
-    df = df.dropna(axis=0, how="any")
-    if "standard_units" in df.columns:
-        df = df[df["standard_units"] == units]
-    if "molecule_chembl_id" in df.columns:
-        df = df.drop_duplicates("molecule_chembl_id", keep="first")
+ rename_map = {}
+ if "standard_value" in df.columns:
+ rename_map["standard_value"] = "IC50"
+ if "standard_units" in df.columns:
+ rename_map["standard_units"] = "units"
+ if rename_map:
+ df = df.rename(columns=rename_map)
 
-    rename_map = {}
-    if "standard_value" in df.columns:
-        rename_map["standard_value"] = "IC50"
-    if "standard_units" in df.columns:
-        rename_map["standard_units"] = "units"
-    if rename_map:
-        df = df.rename(columns=rename_map)
+ if "IC50" in df.columns:
+ df["IC50"] = pd.to_numeric(df["IC50"], errors="coerce")
+ df = df.dropna(subset=["IC50"])
+ df = df[df["IC50"] > 0]
 
-    if "IC50" in df.columns:
-        df["IC50"] = pd.to_numeric(df["IC50"], errors="coerce")
-        df = df.dropna(subset=["IC50"])
-        df = df[df["IC50"] > 0]
-
-    return df.reset_index(drop=True)
+ return df.reset_index(drop=True)

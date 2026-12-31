@@ -1,7 +1,7 @@
 [package]
 name = "chembl-target"
-version = "1.0.0"
-description = "Look up a ChEMBL target by UniProt accession (TeachOpenCADD T001, step 1)."
+version = "0.0.1"
+description = "Look up a ChEMBL target by UniProt accession, with selectable.only(...) fields (TeachOpenCADD T001, step 1)."
 author = "BoundaryComputing"
 license = "MIT"
 
@@ -17,18 +17,18 @@ num_in = 1
 num_out = 1
 
 hashtags = [
-    "chembl",
-    "target",
-    "uniprot",
-    "cheminformatics",
-    "cadd",
-    "teachopencadd",
-    "ligand-discovery",
-]
+ "chembl",
+ "target",
+ "uniprot",
+ "cheminformatics",
+ "cadd",
+ "teachopencadd",
+ "ligand-discovery",
+ ]
 
 [node.metadata]
 category = "Cheminformatics"
-tooltip = "Resolve a UniProt accession to a ChEMBL target ID for downstream bioactivity queries."
+tooltip = "Resolve a UniProt accession to a ChEMBL target ID. Pick which target fields come back."
 tags_display = ["ChEMBL", "UniProt", "Target"]
 
 [node.features]

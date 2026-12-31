@@ -1,42 +1,9 @@
-T001_opencadd_salpa — Salpa port of TeachOpenCADD Talktorial T001
-Copyright (c) 2026 Boundary Computing
+T001 OpenCADD Salpa port —
+Copyright (c) 2026 BoundaryComputing
 
-Licensed under the MIT License (see the Salpa Hub's LICENSE and LICENSING.md).
-That covers everything authored here: the node wrappers (`node.py`), the core
-modules (`core.py`), the workflow template and its walkthrough, the tutorial
-and this package's documentation.
+Based on the TeachOpenCADD Talktorial T001 (ChEMBL compound-activity data
+acquisition) by the Volkamer Lab, released under the MIT License.
+See https://github.com/volkamerlab/teachopencadd.
 
-## Derivation
-
-The scientific procedure encoded by this package — ChEMBL target lookup by
-UniProt accession, IC50 bioactivity retrieval and filtering, canonical SMILES
-retrieval, merge, pIC50 computation and top-N depiction — is adapted from
-TeachOpenCADD Talktorial T001, by the Volkamer lab (Charité / FU Berlin). The
-original notebook is:
-
-- Sydow, D., Morger, A., Driller, M., Volkamer, A. (2019). *TeachOpenCADD: a
-  teaching platform for computer-aided drug design using open source packages
-  and data.* Journal of Cheminformatics 11, 29.
-  https://doi.org/10.1186/s13321-019-0351-x
-
-No code or data file from the TeachOpenCADD repository is redistributed here;
-the three nodes implement the same recipe against the live ChEMBL web service,
-with an optional user-supplied frozen-CSV mode for reproducible runs.
-
-## Third-party software invoked at run time
-
-These are installed into the package's own pixi environment from conda-forge
-and PyPI when the package is installed. They are not redistributed in this
-repository, and their licences apply to them, not to this package.
-
-| Tool | Used by | Licence (upstream metadata) |
-|---|---|---|
-| chembl-webresource-client | all three nodes | MIT |
-| RDKit | ChEMBL Compounds & Merge | BSD-3-Clause |
-| pandas | all three nodes | BSD-3-Clause |
-| NumPy | pandas / RDKit runtime | BSD-3-Clause |
-| Pillow | ChEMBL Compounds & Merge (grid image save) | HPND |
-| Python 3.12 | everything | PSF-2.0 |
-
-Cite ChEMBL and the tools you used according to their own guidance; the
-README lists the references.
+This package queries the ChEMBL database via the official chembl_webresource_client
+Python package.
