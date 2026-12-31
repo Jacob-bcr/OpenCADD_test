@@ -1,21 +1,21 @@
-# T001 OpenCADD Pipeline (v2) — walkthrough
+# T001 OpenCADD Pipeline (v3) — walkthrough
 
-The v2 template mirrors v1's three-step layout and defaults to the same output.
+The v3 template mirrors v1's three-step layout and defaults to the same output.
 This document documents only what changed; for the foundational walkthrough
 read [v1's walkthrough](../../T001_opencadd_salpa/workflows/t001-opencadd-pipeline.md).
 
-Each step runs in the shared pixi environment `t001_opencadd_salpa_v2`
+Each step runs in the shared pixi environment `t001_opencadd_salpa_v3`
 (distinct from v1's `t001_opencadd_salpa`). Both can coexist.
 
 ## Inputs at load
 
 Unchanged: one declared input, *UniProt ID* on step 1. Default `P00533`.
 
-## Step 1 — ChEMBL Target Lookup (v2)
+## Step 1 — ChEMBL Target Lookup (v3)
 
 **Node:** `chembl_target` / `ChemblTarget`.
 
-**What's new in v2:**
+**What's new in v3:**
 
 - Eight `Field: <name>` checkboxes: four default-on, four default-off.
 - `Extra fields (comma-separated)` textbox for anything else.
@@ -30,11 +30,11 @@ they never raise.
 target_chembl_id, organism, pref_name, target_type
 ```
 
-## Step 2 — ChEMBL Bioactivities (v2)
+## Step 2 — ChEMBL Bioactivities (v3)
 
 **Node:** `chembl_bioactivities` / `ChemblBioactivities`.
 
-**What's new in v2:**
+**What's new in v3:**
 
 - `ChEMBL target ID (override)` StringParameter. Empty → use predecessor;
   filled → use this instead.
@@ -61,11 +61,11 @@ molecule_chembl_id, type, standard_units, relation, standard_value,
 target_chembl_id, target_organism
 ```
 
-## Step 3 — ChEMBL Compounds & Merge (v2)
+## Step 3 — ChEMBL Compounds & Merge (v3)
 
 **Node:** `chembl_compounds_merge` / `ChemblCompoundsMerge`.
 
-**What's new in v2:** nothing user-visible. Internally v2 inherits v1
+**What's new in v3:** nothing user-visible. Internally v3 inherits v1
 1.0.1's path-resolution fix (the predecessor's `working_path` is passed
 through `self.resolve_path` before `os.makedirs`), so the `rel:…` form
 works on Windows.
@@ -82,5 +82,5 @@ t001_opencadd/<case_name>/
 └── top_compounds.png     # step 3
 ```
 
-With v2's defaults the file contents match v1's bit-for-bit (given the same
+With v3's defaults the file contents match v1's bit-for-bit (given the same
 ChEMBL release).
