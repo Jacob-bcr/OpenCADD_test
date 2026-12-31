@@ -1,6 +1,6 @@
 [package]
 name = "chembl-compounds-merge"
-version = "0.0.1"
+version = "0.0.2"
 description = "Fetch ChEMBL compound SMILES, merge with bioactivities, compute pIC50, render top-N (TeachOpenCADD T001, step 3)."
 author = "BoundaryComputing"
 license = "MIT"
@@ -26,8 +26,7 @@ hashtags = [
  "cheminformatics",
  "cadd",
  "teachopencadd",
- "ligand-discovery",
- ]
+ "ligand-discovery"]
 
 [node.metadata]
 category = "Cheminformatics"

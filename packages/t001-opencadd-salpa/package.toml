@@ -1,6 +1,6 @@
 [package]
 name = "t001-opencadd-salpa"
-version = "0.0.1"
+version = "0.0.2"
 description = "Three-node Salpa port of TeachOpenCADD T001: ChEMBL compound-activity data acquisition with field-level.only() checklists, overridable target and relation filters."
 author = "BoundaryComputing"
 license = "MIT"
@@ -10,8 +10,7 @@ repository = "https://github.com/BoundaryComputing/salpa-hub"
 nodes = [
  "chembl_target",
  "chembl_bioactivities",
- "chembl_compounds_merge",
-]
+ "chembl_compounds_merge"]
 
 [package.environment]
 shared_environment = "t001_opencadd_salpa"
@@ -25,8 +24,7 @@ keywords = [
  "ic50",
  "pic50",
  "teachopencadd",
- "ligand-discovery",
-]
+ "ligand-discovery"]
 hashtags = [
  "chembl",
  "cheminformatics",
@@ -35,8 +33,7 @@ hashtags = [
  "rdkit",
  "teachopencadd",
  "ligand-discovery",
- "data-acquisition",
- ]
+ "data-acquisition"]
 platform_note = "Runs on Linux (x86-64 and ARM64), macOS (Intel and Apple Silicon) and native Windows. Live ChEMBL queries need network access; the frozen-dataset mode does not. RDKit is installed from conda-forge, the ChEMBL web resource client from PyPI."
 
 [package.documentation]
