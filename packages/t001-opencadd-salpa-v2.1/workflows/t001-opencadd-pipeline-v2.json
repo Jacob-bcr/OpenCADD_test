@@ -4,7 +4,7 @@
     "id": "t001-opencadd-pipeline-v2",
     "name": "TeachOpenCADD T001 — ChEMBL Compound Activity (v2)",
     "description": "Second-generation port of TeachOpenCADD Talktorial T001. Adds field-level .only(...) checklists on steps 1 and 2, a per-relation checklist on step 2 (default only '='), and an overridable ChEMBL target ID on step 2. Defaults reproduce v1's behaviour exactly.",
-    "required_packages": ["t001-opencadd-salpa-v2"],
+    "required_packages": ["t001-opencadd-salpa-v2.1"],
     "category": "cheminformatics",
     "difficulty": "beginner",
     "tags": [

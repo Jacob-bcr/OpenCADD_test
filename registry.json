@@ -22,7 +22,7 @@
       "author": "BoundaryComputing",
       "license": "MIT",
       "download_url": "packages/t001-opencadd-salpa-v2.1",
-      "shared_environment": "t001_opencadd_salpa",
+      "shared_environment": "t001_opencadd_salpa_v2_1",
       "nodes": [
         { 
           "name": "chembl-target",           
